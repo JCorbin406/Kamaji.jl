@@ -1,0 +1,19 @@
+# 3D quadrotor flying a 1.8 km cruise course at 152.4 m (500 ft) AGL past three cylindrical no-fly zones.
+generator:
+  type: Waypoint
+  start: [0.0, 0.0, -152.4]
+  goal: [1800.0, 0.0, -152.4]
+  vehicle: nasa_quad
+  obstacles:
+    - {type: NoFlyZone, center: [500.0, 15.0], radius: 45.72}
+    - {type: NoFlyZone, center: [950.0, -50.0], radius: 45.72}
+    - {type: NoFlyZone, center: [1380.0, 18.0], radius: 45.72}
+vehicles:
+  nasa_quad: ../../configs/vehicles/nasa_quad.yaml
+nominal:
+  type: QuadGoTo
+  v_max: 50.4
+  kp: 0.070
+  kv: 0.34
+  ω_att: 1.5
+  k_f: 3.5

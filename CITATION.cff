@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Kamaji.jl: A Modular Multi-Agent Safety-Critical Control Simulation Environment"
+message: "If you use Kamaji.jl in academic research or engineering work, please cite it using the metadata below."
+type: software
+authors:
+  - given-names: Jack
+    family-names: Corbin
+repository-code: "https://github.com/JCorbin406/Kamaji.jl"
+url: "https://jcorbin406.github.io/Kamaji.jl/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - multi-agent-systems
+  - control-barrier-functions
+  - safety-critical-control
+  - resource-allocation
+  - urban-air-mobility
+  - simulation
+  - julia

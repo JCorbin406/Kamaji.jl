@@ -1,0 +1,13 @@
+# Agents on a ring swap to the antipodal point.
+generator:
+  type: Antipodal
+  n_agents: 8
+  radius: 10.0
+  vehicle: di
+  random_rotation: true
+vehicles:            # class name -> vehicle file (relative to this file)
+  di: ../vehicles/double_integrator.yaml
+nominal:
+  type: GoalPD
+  kp: 0.5
+  kd: 1.2

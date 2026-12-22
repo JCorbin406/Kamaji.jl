@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  julia-tests:
+    name: Julia ${{ matrix.version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        version: ["1.10", "1"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+      - name: Smoke-test runnable examples
+        if: matrix.os == 'ubuntu-latest' && matrix.version == '1'
+        run: |
+          julia --project -t auto bin/sim.jl run examples/01_planar_swap/campaign.yaml
+          julia --project -t auto bin/sim.jl run examples/02_quadrotor_nfz/campaign.yaml
+          julia --project -t auto bin/sim.jl run examples/03_heterogeneous_uam/campaign.yaml
+          julia --project -t auto examples/04_custom_extension/run.jl
+
+  python-simviz-and-docs:
+    name: Python simviz & MkDocs build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install simviz and MkDocs Material
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e viz "mkdocs<2" mkdocs-material
+      - name: Verify simviz CLI & strict MkDocs build
+        run: |
+          simviz --help
+          mkdocs build --strict

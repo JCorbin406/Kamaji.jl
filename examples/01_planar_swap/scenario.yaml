@@ -1,0 +1,15 @@
+# 8 differential-drive unicycle ground robots on a 0.85 m ring swapping antipodal positions.
+# A small goal_offset (0.05 rad) breaks exact head-on symmetry in the center of the arena.
+generator:
+  type: Antipodal
+  n_agents: 8
+  radius: 0.85
+  vehicle: unicycle
+  goal_offset: 0.05
+vehicles:
+  unicycle: ../../configs/vehicles/robotarium_unicycle.yaml
+nominal:
+  type: UnicycleGoTo
+  k_vel: 1.0
+  k_theta: 2.0
+  k_accel: 3.0

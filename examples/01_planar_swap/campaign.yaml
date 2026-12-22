@@ -1,0 +1,22 @@
+# Example 1: 2D multi-robot antipodal swap (8 unicycles, Euclidean distance barrier, even surplus allocation).
+name: planar_swap
+group: examples
+description: "8 planar unicycle robots swap antipodal positions on a 0.85 m ring with d_safe = 0.16 m under the two-stage resource-allocation filter."
+scenario: scenario.yaml
+filter:
+  type: TwoStage
+  barrier: {type: Distance, d_safe: 0.16}
+  mechanism: {type: EvenSurplus}
+  relative_degree: 2
+  kappa_pair: 1.0
+  kappa_H: 1.0
+  S_nom: 1.0
+  lambda: 60.0
+sim:
+  dt: 0.033
+  duration: 42.0
+  integrator: rk4
+  log_every: 1
+  stop_at_goal: true
+  goal_tol: 0.03
+trace: all

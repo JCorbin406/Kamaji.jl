@@ -1,0 +1,22 @@
+# Heterogeneous 4-aircraft 3D UAM fleet (one of each vehicle class: passenger quadrotor, delivery quadrotor,
+# passenger Lift+Cruise fixed-wing, and delivery tailsitter fixed-wing) crossing a 1.5 km ring at 152.4 m AGL.
+generator:
+  type: AntipodalFleet
+  n_agents: 4
+  fleet: {nasa_quad: 0.25, delivery_quad: 0.25, lift_cruise: 0.25, qbit: 0.25}
+  layout: ring
+  radius: 1500.0
+  r_min: 1200.0
+  altitude: 152.4
+  noise: 0.0
+  goal_offset: 0.015
+vehicles:
+  nasa_quad: ../../configs/vehicles/nasa_quad.yaml
+  delivery_quad: ../../configs/vehicles/delivery_quad.yaml
+  lift_cruise: ../../configs/vehicles/lift_cruise.yaml
+  qbit: ../../configs/vehicles/qbit.yaml
+nominal:
+  nasa_quad: {type: QuadGoTo, v_max: 50.4, kp: 0.070, kv: 0.34, ω_att: 1.5, k_f: 3.5}
+  delivery_quad: {type: QuadGoTo, v_max: 20.6, kp: 0.081, kv: 1.1, ω_att: 4.7, k_f: 11.0}
+  lift_cruise: {type: WingGoTo, V_cmd: 57.6, k_act: 3.4241, r: 4.1121}
+  qbit: {type: WingGoTo, V_cmd: 28.3, k_act: 0.90458, r: 3.1446}

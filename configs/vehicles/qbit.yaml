@@ -1,0 +1,23 @@
+# 20 kg QBiT tailsitter modeled as an equivalent single wing (Govindarajan & Sridharan 2020).
+# alpha_stall 15 deg, phi_max 45 deg, P = 2.79 kW.
+category: delivery           # separation: NMAC if a passenger vehicle is in the pair, else sNMAC
+dynamics:
+  type: FixedWing
+  m: 20.0
+  S: 0.678
+  AR: 6.82
+  CL0: 0.0
+  CLa: 4.60
+  CD0: 0.040
+  K: 0.0583
+  P: 2790.0
+  alpha_stall: 0.2617993877991494
+  phi_max: 0.7853981633974483
+  V_min: 23.9                 # 1.2 V_s, 46.6 kt
+  V_max: 54.5                 # 106 kt
+  az_min: -4.905              # -0.5 g floor; no gamma_min, no upper bound
+  k_lim: 5.4247                  # T, α, φ chain gain (both poles)
+  kappa_V: 0.13781                # state-limit chain gains
+  kappa_gamma: 1.0
+  kappa_az: 1.4363
+  V_init: 28.3                # cruise, 55 kt (Govindarajan & Sridharan 2020 design speed)

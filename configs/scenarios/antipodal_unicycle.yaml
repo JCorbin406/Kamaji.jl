@@ -1,0 +1,14 @@
+# cbf_auction's antipodal swap: 8 unicycles on a 0.85 m ring, goals rotated 0.05 rad.
+generator:
+  type: Antipodal
+  n_agents: 8
+  radius: 0.85
+  vehicle: unicycle
+  goal_offset: 0.05
+vehicles:
+  unicycle: ../vehicles/robotarium_unicycle.yaml
+nominal:
+  type: UnicycleGoTo
+  k_vel: 1.0
+  k_theta: 2.0
+  k_accel: 3.0

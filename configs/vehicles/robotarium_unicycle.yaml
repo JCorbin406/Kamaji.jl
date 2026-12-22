@@ -1,0 +1,8 @@
+# Robotarium GRITSbot as an augmented unicycle (cbf_auction defaults): v_max leaves the
+# remaining wheel-speed budget for turning, omega_max = (0.2 - 0.1) / 0.055.
+dynamics:
+  type: AugmentedUnicycle
+  v_min: 0.01
+  v_max: 0.10
+  omega_max: 1.8181818181818181
+  alpha_v: 4.0

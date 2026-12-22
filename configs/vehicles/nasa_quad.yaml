@@ -1,0 +1,22 @@
+# NASA six-passenger RPM-controlled quadrotor (Silva et al. 2018; tilt 30°, vertical ±0.25 g).
+category: passenger           # separation: NMAC if a passenger vehicle is in the pair, else sNMAC
+dynamics:
+  type: Quadrotor
+  m: 2593.0
+  J: [16397.0, 17898.0, 21656.0]
+  a: 5.06
+  c_tauf: 0.268
+  f_max: 7936.0
+  f_min: 0.0
+  thrust_reserve: 0.10     # rotor range kept for moments at full thrust
+  V_max: 56.07             # 109 kt
+  tilt_max: 0.5235987755982988
+  az_min: -2.4525
+  az_max: 2.4525
+  # Limit-chain gains (kappa_az = kappa_f).
+  kappa_f: 1.6
+  kappa_tilt: 1.7
+  kappa_az: 1.6
+  kappa_V: 0.51
+  V_init: 50.4                # cruise, 98 kt (Silva et al. 2018 best-range speed)
+  R_rotor: 3.75

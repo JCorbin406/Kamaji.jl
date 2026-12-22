@@ -1,0 +1,26 @@
+name = "Kamaji"
+uuid = "3b655596-0b6b-46cb-8ba5-2bcd055af14c"
+version = "1.0.0"
+authors = ["Jack Corbin"]
+
+[deps]
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
+
+[compat]
+ForwardDiff = "0.10, 1"
+HDF5 = "0.17"
+NPZ = "0.4"
+YAML = "0.4"
+julia = "1.10"
+
+[extras]
+NPZ = "15e1cf62-19b3-5cfa-8e77-841668bca605"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["NPZ", "Test"]

@@ -1,0 +1,24 @@
+# Example 2: 3D quadrotor obstacle avoidance through three cylindrical no-fly zones.
+name: quadrotor_nfz
+group: examples
+description: "3D rigid-body quadrotor navigates a 1.8 km course past three cylindrical no-fly zones under relative-degree-4 HOCBFs and polytope actuator/envelope limits."
+scenario: scenario.yaml
+filter:
+  type: TwoStage
+  barrier: {type: Separation}
+  mechanism: {type: EvenSurplus}
+  relative_degree: 4
+  kappa_qq: 0.48
+  kappa_H: 0.18
+  h_sat: 400.0
+  lambda: 130.0
+  entry_low: 0.01
+  entry_high: 0.05
+  edge_rule: envelope
+  edge_dwell: 1.0
+sim:
+  dt: 0.005
+  duration: 115.0
+  log_every: 10
+  stop_at_goal: true
+trace: all

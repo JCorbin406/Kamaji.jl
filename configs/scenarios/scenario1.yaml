@@ -1,0 +1,22 @@
+# Heterogeneous 3D UAM antipodal fleet: ring of 15 km at 500 ft AGL.
+# Sweep n_agents, fleet (profile), layout, and noise from the campaign file.
+generator:
+  type: AntipodalFleet
+  n_agents: 8
+  fleet: {nasa_quad: 0.25, delivery_quad: 0.25, lift_cruise: 0.25, qbit: 0.25}   # Profile 4
+  layout: ring            # ring | even_annulus | random_annulus
+  noise: 1.0              # start-altitude perturbation half-width [m]; 0 = off
+  radius: 15000.0         # ring radius and annulus outer radius [m]
+  r_min: 10000.0          # annulus inner radius [m]
+  altitude: 152.4         # 500 ft AGL [m]
+  goal_offset: 0.001      # goal rotation past the antipode [rad]
+vehicles:
+  nasa_quad: ../vehicles/nasa_quad.yaml
+  delivery_quad: ../vehicles/delivery_quad.yaml
+  lift_cruise: ../vehicles/lift_cruise.yaml
+  qbit: ../vehicles/qbit.yaml
+nominal:                  # per-class nominal controllers at cruise
+  nasa_quad: {type: QuadGoTo, v_max: 50.4, kp: 0.070, kv: 0.34, ω_att: 1.5, k_f: 3.5}
+  delivery_quad: {type: QuadGoTo, v_max: 20.6, kp: 0.081, kv: 1.1, ω_att: 4.7, k_f: 11.0}
+  lift_cruise: {type: WingGoTo, V_cmd: 57.6}
+  qbit: {type: WingGoTo, V_cmd: 28.3}

@@ -1,0 +1,61 @@
+site_name: Kamaji.jl
+site_description: Modular multi-agent safety-critical control simulation environment in Julia with Python visualization
+site_url: https://jcorbin406.github.io/Kamaji.jl/
+repo_url: https://github.com/JCorbin406/Kamaji.jl
+repo_name: JCorbin406/Kamaji.jl
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Tutorials:
+      - Examples Walkthrough: tutorials/examples-walkthrough.md
+      - Running Experiments & Sweeps: tutorials/running-experiments.md
+      - Extend Kamaji in 20 Lines: tutorials/extending-kamaji.md
+      - Visualization Guide (simviz): tutorials/visualization.md
+  - Architecture & Concepts: concepts.md
+  - Reference:
+      - YAML Configuration & Built-in Types: configuration.md
+      - CLI & REPL Reference: cli.md
+      - HDF5 Data Format: data-format.md

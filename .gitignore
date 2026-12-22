@@ -1,0 +1,9 @@
+runs/
+site/
+Manifest.toml
+__pycache__/
+*.egg-info/
+.venv/
+.DS_Store
+*.jl.cov
+*.jl.mem

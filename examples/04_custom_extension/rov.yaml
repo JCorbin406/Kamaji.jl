@@ -1,0 +1,5 @@
+dynamics:
+  type: UnderwaterROV
+  mass: 12.0
+  drag: 4.5
+  thrust_max: 24.0

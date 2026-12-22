@@ -1,0 +1,12 @@
+generator:
+  type: Antipodal
+  n_agents: 6
+  radius: 3.5
+  vehicle: rov
+  goal_offset: 0.08
+vehicles:
+  rov: rov.yaml
+nominal:
+  type: ROVGoTo
+  kp: 3.5
+  kd: 7.5

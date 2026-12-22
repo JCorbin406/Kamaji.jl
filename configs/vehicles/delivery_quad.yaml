@@ -1,0 +1,21 @@
+# 20 kg delivery quadrotor (Govindarajan & Sridharan 2020; T/W 1.13, tilt 27.6°, vertical floor -0.5 g).
+category: delivery           # separation: NMAC if a passenger vehicle is in the pair, else sNMAC
+dynamics:
+  type: Quadrotor
+  m: 20.0
+  J: [0.65, 0.65, 0.95]
+  a: 0.46
+  c_tauf: 0.026
+  f_max: 55.4
+  f_min: 0.0
+  thrust_reserve: 0.05     # rotor range kept for moments at full thrust
+  V_max: 35.50             # 69 kt
+  tilt_max: 0.48171087355043496
+  az_min: -4.9050
+  # Limit-chain gains (kappa_az = kappa_f).
+  kappa_f: 2.4
+  kappa_tilt: 2.8
+  kappa_az: 2.4
+  kappa_V: 0.83
+  V_init: 20.6                # cruise, 40 kt (Govindarajan & Sridharan 2020 design speed)
+  R_rotor: 0.34

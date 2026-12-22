@@ -1,0 +1,26 @@
+# NASA electric Lift+Cruise in cruise flight (Silva et al. 2018). Angles in rad:
+# alpha_stall 13.0 deg, phi_max 30 deg (comfort). P = eta_p P_max = 290 kW.
+category: passenger           # separation: NMAC if a passenger vehicle is in the pair, else sNMAC
+dynamics:
+  type: FixedWing
+  m: 3724.0
+  S: 22.11
+  AR: 12.12
+  CL0: 0.50
+  CLa: 5.73
+  CD0: 0.0710
+  K: 0.0309
+  P: 290.0e3
+  alpha_stall: 0.22689280275926285
+  phi_max: 0.5235987755982988
+  V_min: 46.7                 # 1.2 V_s, 90.8 kt
+  V_max: 66.4                 # 129 kt
+  gamma_min: -0.17453292519943295   # -10 deg, passenger comfort
+  az_min: -2.4525             # ±0.25 g, passenger comfort
+  az_max: 2.4525
+  k_lim: 4.7024                  # T, α, φ chain gain (both poles)
+  weighting: flown            # synthesis weights ("stall" and "unity" available for comparisons)
+  kappa_V: 0.39713                # state-limit chain gains
+  kappa_gamma: 1.296
+  kappa_az: 5.8664
+  V_init: 57.6                # cruise, 112 kt (Silva et al. 2018 best-range speed)

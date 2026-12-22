@@ -1,0 +1,5 @@
+# Planar double integrator, unit acceleration limit per axis.
+dynamics:
+  type: DoubleIntegrator
+  dim: 2
+  a_max: 1.0

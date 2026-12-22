@@ -1,0 +1,29 @@
+# Example 3: Heterogeneous 3D Urban Air Mobility (UAM) fleet comparing CapacitySplit vs EvenSurplus.
+name: heterogeneous_uam
+group: examples
+description: "4-aircraft heterogeneous UAM fleet (2 quadrotors + 2 fixed-wing aircraft) crossing a 1.5 km ring with ellipsoidal NMAC/sNMAC separation, sweeping CapacitySplit vs EvenSurplus."
+scenario: scenario.yaml
+filter:
+  type: TwoStage
+  barrier: {type: Separation}
+  mechanism: {type: CapacitySplit}
+  relative_degree: 4
+  kappa_qq: 0.48
+  kappa_ww: 0.58
+  kappa_wq: 0.50
+  kappa_H: 0.18
+  h_sat: 400.0
+  lambda: 130.0
+  entry_low: 0.01
+  entry_high: 0.05
+  edge_rule: envelope
+  edge_dwell: 1.0
+sim:
+  dt: 0.008
+  duration: 215.0
+  log_every: 12
+  stop_at_goal: true
+seed: 2
+sweep:
+  filter.mechanism.type: [CapacitySplit, EvenSurplus]
+trace: all
