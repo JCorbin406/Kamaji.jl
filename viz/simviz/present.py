@@ -42,11 +42,15 @@ def present(path, run_id, out, agent=None, speed=4.0, t_end=None, z_scale=1.0, t
     closest pair is within 5× its minimum distance, plus 5 s each side, framed around it."""
     ids_run = list(run_id) if isinstance(run_id, (list, tuple)) else [run_id]
     compare = len(ids_run) > 1
-    run = merge_runs([load_run(path, r) for r in ids_run]) if compare else load_run(path, ids_run[0])
+    raw_runs = [load_run(path, r) for r in ids_run]
+    run = merge_runs(raw_runs) if compare else raw_runs[0]
     if run.positions().shape[-1] == 2:
         from .animate import planar
         return planar(path, run, out, speed=speed, fps=fps, title=title)
     ids = list(range(len(run.agent_class))) if agent is None else [agent]
+    agent_runs = [r.run_id for r in raw_runs for _ in r.agent_class]
+    veh_runs = [agent_runs[idx] for idx in ids]
+    run_t_end = {r.run_id: float(r.time[-1]) for r in raw_runs}
     single = len(ids) == 1
     cls = [run.agent_class[i] for i in ids]
     t = run.time
@@ -209,9 +213,22 @@ def present(path, run_id, out, agent=None, speed=4.0, t_end=None, z_scale=1.0, t
     if single:
         note = f"vehicle drawn {enlarged[cls[0]]}× actual size"
     else:
-        note = "vehicles drawn " + ", ".join(f"{label(k)} {enlarged[k]}×" for k in sorted(enlarged, key=lambda k: (run.info[k]["category"] != "passenger", k)))
+        base_enlarged = {}
+        for k, fac in enlarged.items():
+            base_enlarged.setdefault(k.partition(" (run ")[0], (run.info[k]["category"] != "passenger", fac))
+        note = "vehicles drawn " + ", ".join(
+            f"{label(b)} {fac}×" for b, (_, fac) in sorted(base_enlarged.items(), key=lambda kv: (kv[1][0], kv[0]))
+        )
     # Legend: a colored swatch and a neutral label for each kind of object in the scene.
-    order = sorted(enlarged, key=lambda k: (run.info[k]["category"] != "passenger", k))   # passenger vehicles first
+    run_order = list(dict.fromkeys(k.partition(" (run ")[2] for k in cls))
+    order = sorted(
+        enlarged,
+        key=lambda k: (
+            run_order.index(k.partition(" (run ")[2]),
+            run.info[k]["category"] != "passenger",
+            k.partition(" (run ")[0],
+        ),
+    )
     keys = [("■", color[k], label(k)) for k in order] + ([("●", INTRUDER, "Intruder")] if intruders else []) \
            + ([("■", NFZ, "No-fly zone")] if any(o["type"] == "NoFlyZone" for o in run.obstacles) else []) \
            + ([("■", WALL, "Corridor wall")] if walls else []) + ([] if single else [("●", GOAL, "Goal")])
@@ -273,7 +290,22 @@ def present(path, run_id, out, agent=None, speed=4.0, t_end=None, z_scale=1.0, t
             drop.points = np.array([here[0] * [1, 1, 0], here[0]])
             readout.input = f"t = {tv:.0f} s   ·   {speeds[i]:.1f} m/s   ·   altitude {-P[i, 0, 2]:.0f} m"
         elif compare:
-            readout.input = f"t = {tv:.0f} s" + "".join(f"   ·   {label(c)} {s[i]:.1f} m/s" for c, s in zip(cls, speeds))
+            if len(cls) <= 2:
+                readout.input = f"t = {tv:.0f} s" + "".join(f"   ·   {label(c)} {sp[i]:.1f} m/s" for c, sp in zip(cls, speeds))
+            else:
+                parts = []
+                for rid in ids_run:
+                    idxs = [n for n, vr in enumerate(veh_runs) if vr == rid]
+                    act = [n for n in idxs if not gone[i, n]]
+                    if act:
+                        if len(ids_run) <= 3:
+                            vm = float(np.mean([speeds[n][i] for n in act]))
+                            parts.append(f"run {rid}: {len(act)}/{len(idxs)} active ({vm:.1f} m/s)")
+                        else:
+                            parts.append(f"run {rid}: {len(act)}/{len(idxs)} active")
+                    else:
+                        parts.append(f"run {rid}: arrived ({run_t_end[rid]:.0f} s)")
+                readout.input = f"t = {tv:.0f} s" + "".join(f"   ·   {pt}" for pt in parts)
         else:
             # A head-on conflict lasts seconds, so hold the shell for one second of video.
             recent = hs[np.searchsorted(t, tv - speed):k + 1].min(0)

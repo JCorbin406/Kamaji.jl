@@ -7,7 +7,7 @@ import numpy as np
 import pyvista as pv
 
 from . import models
-from .load import CATEGORY_COLORS, ENLARGE as CLASS_ENLARGE, FT, GOAL, INTRUDER, LABELS, NFZ, WALL, bubbles, find_font, intruder_positions, load_run, merge_runs
+from .load import CATEGORY_COLORS, ENLARGE as CLASS_ENLARGE, FT, GOAL, INTRUDER, LABELS, NFZ, WALL, bubbles, class_colors, find_font, intruder_positions, label, load_run, merge_runs
 
 ENU = np.array([[0, 1, 0], [1, 0, 0], [0, 0, -1]])     # NED ↔ (east, north, up)
 M = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]])       # ENU → scene: north to +x, east to -y, up to +z
@@ -40,6 +40,7 @@ class Scene:
         run = merge_runs([load_run(path, i) for i in ids]) if len(ids) > 1 else load_run(path, ids[0])
         self.t = run.time
         self.cls = list(run.agent_class)
+        self.color = class_colors(run)
         self.P = run.positions()                                          # (T, n, 3) NED
         self.gone = run.removed()                                         # (T, n) left at their goals
         self.R = [run.attitude[c][:, run.agents_of(c).index(i)] for i, c in enumerate(self.cls)]
@@ -59,8 +60,9 @@ class Scene:
         self.big, self.true = [], []                                      # enlarged and true-scale meshes
         for i, c in enumerate(self.cls):
             vb, faces, rgb = models.mesh_for(self.info[i])
-            rgb = (0.35 * rgb + 0.65 * np.array(pv.Color(STYLE[c][1]).int_rgb)).astype(np.uint8)
-            for store, k in ((self.big, ENLARGE[c]), (self.true, 1)):
+            rgb = (0.35 * rgb + 0.65 * np.array(pv.Color(self.color[c]).int_rgb)).astype(np.uint8)
+            fac = ENLARGE.get(c.partition(" (run ")[0], 1)
+            for store, k in ((self.big, fac), (self.true, 1)):
                 vl = (vb @ ENU.T) * k * self.s
                 mesh = pv.PolyData(vl.copy(), np.hstack([np.full((len(faces), 1), 3), faces]))
                 mesh.cell_data["rgb"] = rgb
@@ -139,13 +141,13 @@ class Scene:
         for g in self.Gs:
             p.add_mesh(pv.Sphere(radius=0.05, center=g), color=GOAL, smooth_shading=True)
         for i, c in enumerate(self.cls):
-            p.add_mesh(self.trails[i], color=STYLE[c][1], line_width=4, render_lines_as_tubes=True, lighting=False)
+            p.add_mesh(self.trails[i], color=self.color[c], line_width=4, render_lines_as_tubes=True, lighting=False)
             mesh = (self.true if true_scale else self.big)[i][0]
             p.add_mesh(mesh, scalars="rgb", rgb=True, ambient=0.3, diffuse=0.8, specular=0.2)
         for k in range(len(self.icat)):
             p.add_mesh(self.itrails[k], color=INTRUDER, line_width=4, render_lines_as_tubes=True, lighting=False)
             p.add_mesh((self.itrue if true_scale else self.ibig)[k], color=INTRUDER, smooth_shading=True)
-        cols = [STYLE[c][1] for c in self.cls] + [INTRUDER] * len(self.icat)
+        cols = [self.color[c] for c in self.cls] + [INTRUDER] * len(self.icat)
         for n, v in zip(self.vol_of, self.vols if volumes else []):
             p.add_mesh(v, color=cols[n], opacity=0.16, smooth_shading=True)
 
@@ -197,7 +199,9 @@ def _persp(p, sc, el=48, az=-18, zoom=1.3):
 def _legend(p, scenes, classes, notes, fs=13):
     """One line of keys (colored swatch, neutral label) for what the scenes contain, and the notes beneath."""
     has = lambda kind: any(o["type"] == kind for sc in scenes for o in sc.obstacles)
-    items = [("■", STYLE[c][1], STYLE[c][0]) for c in classes] + ([("●", INTRUDER, "Intruder")] if any(sc.icat for sc in scenes) else []) \
+    cmap = {c: col for sc in scenes for c, col in sc.color.items()}
+    items = [("■", cmap.get(c, STYLE.get(c, ("", INK))[1]), STYLE[c][0] if c in STYLE else label(c)) for c in classes] \
+            + ([("●", INTRUDER, "Intruder")] if any(sc.icat for sc in scenes) else []) \
             + ([("■", NFZ, "No-fly zone")] if has("NoFlyZone") else []) + ([("■", WALL, "Corridor wall")] if has("Wall") else []) + [("●", GOAL, "Goal")]
     x = 0.015
     for mark, col, text in items:
@@ -225,7 +229,9 @@ def montage(panels, out, cols=3, z=3.0, speed=6.0, fps=30):
         _persp(p, sc, el=30 if cols == 1 else 48, az=-8 if cols == 1 else -18, zoom=3.3 if cols == 1 else 1.3)   # the camera fits a bounding sphere, so a wide panel needs more zoom
     p.subplot(rows, 0)
     p.set_background(BG)
-    classes = [c for c in STYLE if any(c in sc.cls for sc in scenes)]
+    seen = {c for sc in scenes for c in sc.cls}
+    classes = [c for c in STYLE if c in seen] + [c for sc in scenes for c in dict.fromkeys(sc.cls) if c not in STYLE]
+    classes = list(dict.fromkeys(classes))
     note = f"vehicles drawn NASA {ENLARGE['nasa_quad']}×, delivery {ENLARGE['delivery_quad']}× · height ×{z:g} · separation volumes at half size"
     clock = _legend(p, scenes, classes, note)
     T = max(sc.t[-1] for sc in scenes)
@@ -263,11 +269,11 @@ def multiview(path, run_id, out, title, z=3.0, speed=4.0, fps=30, close_width=60
     # True-scale close-up following the midpoint of the closest pair.
     p.subplot(0, 2); light(); sc.attach(p, true_scale=True)
     p.add_text("Close-up, true scale", position=(0.03, 0.9), viewport=True, font_size=12, color=INK, font_file=FONT_BOLD)
-    p.add_text(f"follows the {STYLE[sc.cls[0]][0]}, about {close_width:.0f} m across", position=(0.03, 0.83), viewport=True, font_size=9, color=MUTED, font_file=FONT)
+    p.add_text(f"follows the {label(sc.cls[0])}, about {close_width:.0f} m across", position=(0.03, 0.83), viewport=True, font_size=9, color=MUTED, font_file=FONT)
     rings = [pv.Circle(radius=12 * sc.s, resolution=48) for _ in sc.cls]
     ring0 = [r.points.copy() for r in rings]
     for r, c in zip(rings, sc.cls):
-        p.add_mesh(r.extract_feature_edges(), color=STYLE[c][1], line_width=2, lighting=False)
+        p.add_mesh(r.extract_feature_edges(), color=sc.color[c], line_width=2, lighting=False)
     close_cam = p.camera
     # Plan view, north to the right, with a scale bar.
     p.subplot(1, 2); light(); sc.attach(p)

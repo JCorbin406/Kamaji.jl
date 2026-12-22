@@ -86,6 +86,12 @@ FT = 0.3048
 # One color scheme for every viewer: vehicles by category (NASA passenger blue, delivery green,
 # intruder red), and the scene elements chosen not to clash with them.
 CATEGORY_COLORS = {"passenger": "#1f77b4", "delivery": "#2ca02c", "intruder": "#d62728"}
+RUN_CATEGORY_COLORS = [
+    CATEGORY_COLORS,
+    {"passenger": "#9467bd", "delivery": "#d95f02", "intruder": "#d62728"},
+    {"passenger": "#17becf", "delivery": "#bcbd22", "intruder": "#d62728"},
+    {"passenger": "#e377c2", "delivery": "#8c564b", "intruder": "#d62728"},
+]
 INTRUDER, NFZ, WALL, GOAL, VIOLATION = "#d62728", "#f28e2b", "#5f6b7a", "#22252b", "#c51b7d"
 CLASS_COLORS = ["#1f77b4", "#2ca02c", "#9467bd", "#8c564b", "#17becf", "#bcbd22"]   # models without a category
 
@@ -116,8 +122,14 @@ def label(cls):
 
 
 def class_colors(run):
-    return {c: CATEGORY_COLORS.get(run.info[c]["category"], CLASS_COLORS[k % len(CLASS_COLORS)])
-            for k, c in enumerate(sorted(set(run.agent_class)))}
+    run_tags = list(dict.fromkeys(c.partition(" (run ")[2] for c in run.agent_class))
+    out = {}
+    for k, c in enumerate(sorted(set(run.agent_class))):
+        _, _, rtag = c.partition(" (run ")
+        r_idx = run_tags.index(rtag) if rtag in run_tags else 0
+        palette = RUN_CATEGORY_COLORS[r_idx % len(RUN_CATEGORY_COLORS)]
+        out[c] = palette.get(run.info[c]["category"], CLASS_COLORS[k % len(CLASS_COLORS)])
+    return out
 
 
 def intruder_positions(run):
@@ -212,21 +224,26 @@ def load_run(path, run_id: int) -> Run:
 
 def merge_runs(runs):
     """Several runs of one scene (same time base, e.g. one campaign's sweep) as one Run, for
-    side-by-side viewing. Each run's agents keep their class; a class seen in two runs is
-    renamed "<class> (run <id>)". Diagnostics are dropped; obstacles and intruders come from the first run.
-    Runs that end early hold their last state until the longest one ends."""
+    side-by-side viewing. Classes shared across multiple runs are renamed "<class> (run <id>)"
+    so each overlaid run gets distinct legend labels and colors. Diagnostics are dropped; obstacles
+    and intruders come from the first run. Runs that end early hold their last state until the longest one ends."""
     longest = max(runs, key=lambda r: len(r.time))
     T = len(longest.time)
     hold = lambda A: np.concatenate([A, np.repeat(A[-1:], T - len(A), axis=0)]) if len(A) < T else A[:T]
+    pad_gone = lambda A: np.concatenate([A, np.ones((T - len(A), *A.shape[1:]), dtype=bool)]) if len(A) < T else A[:T]
+    shared = {c for c in {a for r in runs for a in r.agent_class}
+              if sum(c in r.agent_class for r in runs) > 1}
     m = Run(run_id=runs[0].run_id, attrs={}, time=longest.time, agent_class=[], state={}, position={}, goal={},
             attitude={}, info={}, control={}, nominal={}, diag={}, obstacles=runs[0].obstacles,
             intruders=[{**i, "state": hold(i["state"]), "position": hold(i["position"])} for i in runs[0].intruders])
     for r in runs:
         for c in dict.fromkeys(r.agent_class):
-            k = c if c not in m.info else f"{c} (run {r.run_id})"
-            for field in ("state", "position", "attitude", "control", "nominal", "gone"):
+            k = f"{c} (run {r.run_id})" if (c in shared or c in m.info) else c
+            for field in ("state", "position", "attitude", "control", "nominal"):
                 if c in getattr(r, field):
                     getattr(m, field)[k] = hold(getattr(r, field)[c])
+            if c in r.gone:
+                m.gone[k] = pad_gone(r.gone[c])
             m.goal[k], m.info[k] = r.goal[c], r.info[c]
             m.agent_class += [k] * r.agent_class.count(c)
     return m
